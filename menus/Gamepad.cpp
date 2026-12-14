@@ -69,10 +69,13 @@ private:
 	void GetAxisBinding();
 	void GetConfig();
 	void SaveAndPopMenu() override;
+	void UpdateLeftDeadzone();
+	void UpdateRightDeadzone();
 	void UpdatePresets();
 	void ApplyPreset();
 
 	CMenuSlider side, forward, pitch, yaw;
+	CMenuSlider leftDeadzone, rightDeadzone;
 	CMenuCheckBox invSide, invFwd, invPitch, invYaw;
 
 	CMenuSpinControl axisBind[6];
@@ -80,6 +83,7 @@ private:
 	CMenuAction axisBind_label;
 
 	CMenuCheckBox enableOsk;
+	CMenuCheckBox autoDuckJump;
 
 	class CPresetsListModel : public CMenuBaseModel, public CUtlVector<CUtlString>
 	{
@@ -172,6 +176,7 @@ void CMenuGamePad::GetConfig( void )
 	float _side, _forward, _pitch, _yaw;
 
 	enableOsk.LinkCvar( "osk_enable" );
+	autoDuckJump.LinkCvar( "cl_auto_duckjump" );
 
 	_side = EngFuncs::GetCvarFloat( "joy_side" );
 	_forward = EngFuncs::GetCvarFloat( "joy_forward" );
@@ -239,8 +244,36 @@ void CMenuGamePad::SaveAndPopMenu()
 	EngFuncs::CvarSetString( "joy_axis_binding", binding );
 
 	enableOsk.WriteCvar();
+	autoDuckJump.WriteCvar();
+
+	UpdateLeftDeadzone();
+	UpdateRightDeadzone();
 
 	CMenuFramework::SaveAndPopMenu();
+}
+
+/*
+=================
+CMenuGamePad::UpdateLeftDeadzone
+
+=================
+*/
+void CMenuGamePad::UpdateLeftDeadzone( void )
+{
+	EngFuncs::CvarSetValue( "joy_forward_deadzone", leftDeadzone.GetCurrentValue( ));
+	EngFuncs::CvarSetValue( "joy_side_deadzone", leftDeadzone.GetCurrentValue( ));
+}
+
+/*
+=================
+CMenuGamePad::UpdateRightDeadzone
+
+=================
+*/
+void CMenuGamePad::UpdateRightDeadzone( void )
+{
+	EngFuncs::CvarSetValue( "joy_pitch_deadzone", rightDeadzone.GetCurrentValue( ));
+	EngFuncs::CvarSetValue( "joy_yaw_deadzone", rightDeadzone.GetCurrentValue( ));
 }
 
 /*
@@ -314,6 +347,8 @@ void CMenuGamePad::_Init( void )
 
 	enableOsk.SetNameAndStatus( L( "Builtin on-screen keyboard" ), L( "Enable builtin on-screen keyboard in case your platform doesn't have any" ));
 
+	autoDuckJump.SetNameAndStatus( L( "Auto duck-jump" ), L( "Hold jump button to automatically crouch in mid-air (PS2 style)" ));
+
 	axisBind_label.eTextAlignment = QM_CENTER;
 	axisBind_label.iFlags = QMF_INACTIVE|QMF_DROPSHADOW;
 	axisBind_label.colorBase = uiColorHelp;
@@ -341,6 +376,12 @@ void CMenuGamePad::_Init( void )
 	yaw.SetNameAndStatus( L( "Look Y" ), L( "Vertical look sensitivity" ) );
 	invYaw.SetNameAndStatus( L( "Invert" ), L( "Invert yaw axis" ) );
 
+	leftDeadzone.Setup( 0.0f, 16000.0f, 500.0f );
+	leftDeadzone.SetNameAndStatus( L( "Left stick deadzone" ), L( "Deadzone for left stick movement" ) );
+
+	rightDeadzone.Setup( 0.0f, 16000.0f, 500.0f );
+	rightDeadzone.SetNameAndStatus( L( "Right stick deadzone" ), L( "Deadzone for right stick look" ) );
+
 	presets.SetModel( &presetsModel );
 	presets.SetupColumn( 0, L( "Presets" ), 1.0f );
 	presets.SetupColumn( 1, NULL, 32.0f, true );
@@ -360,6 +401,7 @@ void CMenuGamePad::_Init( void )
 	for( i = 0; i < 6; i++ )
 		AddItem( axisBind[i] );
 	AddItem( enableOsk );
+	AddItem( autoDuckJump );
 	AddItem( side );
 	AddItem( invSide );
 	AddItem( forward );
@@ -368,6 +410,8 @@ void CMenuGamePad::_Init( void )
 	AddItem( invPitch );
 	AddItem( yaw );
 	AddItem( invYaw );
+	AddItem( leftDeadzone );
+	AddItem( rightDeadzone );
 	AddItem( axisBind_label );
 	AddItem( presets );
 	AddItem( applyPreset );
@@ -403,12 +447,22 @@ void CMenuGamePad::_VidInit()
 	yaw.SetCharSize( QM_SMALLFONT );
 	invYaw.SetCoord( 850, 430 );
 
+	leftDeadzone.SetCoord( 360, 620 );
+	leftDeadzone.SetCharSize( QM_SMALLFONT );
+
+	rightDeadzone.SetCoord( 360, 670 );
+	rightDeadzone.SetCharSize( QM_SMALLFONT );
+
 	enableOsk.SetCoord( 630, 480 );
+	autoDuckJump.SetCoord( 72, 430 );
 
 	presets.SetRect( 630, 530, 330, 140 );
 
 	applyPreset.SetCoord( 630, 680 );
 	applyPreset.size.w = 120;
+
+	leftDeadzone.SetCurrentValue( EngFuncs::GetCvarFloat( "joy_forward_deadzone" ));
+	rightDeadzone.SetCurrentValue( EngFuncs::GetCvarFloat( "joy_pitch_deadzone" ));
 
 	GetConfig();
 }

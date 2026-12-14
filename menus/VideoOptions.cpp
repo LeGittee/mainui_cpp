@@ -63,6 +63,7 @@ public:
 	CMenuCheckBox	filtering;
 	CMenuCheckBox	detailtex;
 	CMenuCheckBox	hudscale;
+	CMenuCheckBox	hdModels;
 	CMenuYesNoMessageBox	msgBox;
 
 	HIMAGE		hTestImage;
@@ -106,6 +107,7 @@ void CMenuVidOptions::SaveAndPopMenu( void )
 	overbright.WriteCvar();
 	filtering.WriteCvar();
 	hudscale.WriteCvar();
+	hdModels.WriteCvar();
 	// gamma and brightness is already written
 
 	CMenuFramework::SaveAndPopMenu();
@@ -200,29 +202,37 @@ void CMenuVidOptions::_Init( void )
 	done.onReleased = VoidCb( &CMenuVidOptions::SaveAndPopMenu );
 	height += 60;
 
+	// Keep all checkboxes visible on 768px-tall virtual UI: left column, reduced vertical step.
+	const int cbX = 72;
+	const int cbStep = 42;
+	int cbY = 460;
+
 	detailtex.szName = L( "Detail textures" );
-	detailtex.SetCoord( 72, height );
-	height += 50;
+	detailtex.SetCoord( cbX, cbY );
+	cbY += cbStep;
 
 	vbo.szName = L( "Use VBO" );
-	vbo.SetCoord( 72, height );
-	height += 50;
+	vbo.SetCoord( cbX, cbY );
+	cbY += cbStep;
 
 	swwater.szName = L( "Water ripples" );
-	swwater.SetCoord( 72, height );
-	height += 50;
+	swwater.SetCoord( cbX, cbY );
+	cbY += cbStep;
 
 	overbright.szName = L( "Overbrights" );
-	overbright.SetCoord( 72, height );
-	height += 50;
+	overbright.SetCoord( cbX, cbY );
+	cbY += cbStep;
 
 	filtering.szName = L( "Texture filtering" );
-	filtering.SetCoord( 72, height );
-	height += 50;
+	filtering.SetCoord( cbX, cbY );
+	cbY += cbStep;
 
 	hudscale.szName = L( "Auto scale HUD" );
-	hudscale.SetCoord( 72, height );
-	height += 50;
+	hudscale.SetCoord( cbX, cbY );
+	cbY += cbStep;
+
+	hdModels.szName = L( "Enable HD models" );
+	hdModels.SetCoord( cbX, cbY );
 
 	msgBox.SetMessage( L( "^1WARNING: This is an experimental option and turning it on might break mods!^7\n\nReload the game or reconnect to the server to apply the settings."));
 	msgBox.onNegative.pExtra = &hudscale;
@@ -283,6 +293,7 @@ void CMenuVidOptions::_Init( void )
 	AddItem( overbright );
 	AddItem( filtering );
 	AddItem( hudscale );
+	AddItem( hdModels );
 	AddItem( testImage );
 
 #if LEGACY_VIEWSIZE
@@ -298,6 +309,7 @@ void CMenuVidOptions::_Init( void )
 	overbright.LinkCvar( "gl_overbright" );
 	// skip filtering.LinkCvar, different names in ref_gl and ref_soft
 	hudscale.LinkCvar( "hud_scale" );
+	hdModels.LinkCvar( "fs_mount_hd" );
 }
 
 void CMenuVidOptions::_VidInit()

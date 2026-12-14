@@ -133,9 +133,33 @@ private:
 
 void CMenuCustomGame::ChangeGame( void *pExtra )
 {
+#if defined(__ORBIS__) || defined(PLATFORM_PS4)
+	// On PS4, persist the selected mod so the next boot loads it (launcher reads cmdline file).
+	// Keep this self-contained in mainui to avoid depending on engine restart behavior.
+	{
+		const char *gamedir = (const char*)pExtra;
+		const char *paths[] = { "/data/xash/xash3d.cmdline", "xash3d.cmdline" };
+		for( int i = 0; i < 2; i++ )
+		{
+			FILE *f = fopen( paths[i], "wb" );
+			if( !f ) continue;
+			fprintf( f, "-log -console -game %s\n", gamedir ? gamedir : "valve" );
+			fclose( f );
+			break;
+		}
+		// Also request engine-side change path when available.
+		char cmd[128];
+		snprintf( cmd, sizeof( cmd ), "game %s\n", (const char*)pExtra );
+		EngFuncs::ClientCmd( false, cmd );
+		// Official FWGS PS4 build may not support Sys_NewInstance; exit so launcher restarts with new cmdline.
+		EngFuncs::ClientCmd( false, "quit\n" );
+		return;
+	}
+#else
 	char cmd[128];
 	snprintf( cmd, sizeof( cmd ), "game %s\n", (const char*)pExtra );
 	EngFuncs::ClientCmd( false, cmd );
+#endif
 }
 
 void CMenuCustomGame::Go2Site( void *pExtra )
