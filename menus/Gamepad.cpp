@@ -84,6 +84,8 @@ private:
 
 	CMenuCheckBox enableOsk;
 	CMenuCheckBox autoDuckJump;
+	CMenuCheckBox ps2Curves;
+	CMenuCheckBox ps2DoubleJump;
 
 	class CPresetsListModel : public CMenuBaseModel, public CUtlVector<CUtlString>
 	{
@@ -177,6 +179,8 @@ void CMenuGamePad::GetConfig( void )
 
 	enableOsk.LinkCvar( "osk_enable" );
 	autoDuckJump.LinkCvar( "cl_auto_duckjump" );
+	ps2Curves.LinkCvar( "joy_ps2_curves" );
+	ps2DoubleJump.LinkCvar( "sv_ps2_doublejump" );
 
 	_side = EngFuncs::GetCvarFloat( "joy_side" );
 	_forward = EngFuncs::GetCvarFloat( "joy_forward" );
@@ -245,6 +249,8 @@ void CMenuGamePad::SaveAndPopMenu()
 
 	enableOsk.WriteCvar();
 	autoDuckJump.WriteCvar();
+	ps2Curves.WriteCvar();
+	ps2DoubleJump.WriteCvar();
 
 	UpdateLeftDeadzone();
 	UpdateRightDeadzone();
@@ -349,6 +355,10 @@ void CMenuGamePad::_Init( void )
 
 	autoDuckJump.SetNameAndStatus( L( "Auto duck-jump" ), L( "Hold jump button to automatically crouch in mid-air (PS2 style)" ));
 
+	ps2Curves.SetNameAndStatus( L( "PS2 stick curves" ), L( "Use cubic look and quadratic movement response curves" ));
+
+	ps2DoubleJump.SetNameAndStatus( L( "PS2 double-tap Long Jump" ), L( "Double-tap jump button in mid-air to activate Long Jump module" ));
+
 	axisBind_label.eTextAlignment = QM_CENTER;
 	axisBind_label.iFlags = QMF_INACTIVE|QMF_DROPSHADOW;
 	axisBind_label.colorBase = uiColorHelp;
@@ -402,6 +412,8 @@ void CMenuGamePad::_Init( void )
 		AddItem( axisBind[i] );
 	AddItem( enableOsk );
 	AddItem( autoDuckJump );
+	AddItem( ps2Curves );
+	AddItem( ps2DoubleJump );
 	AddItem( side );
 	AddItem( invSide );
 	AddItem( forward );
@@ -455,6 +467,8 @@ void CMenuGamePad::_VidInit()
 
 	enableOsk.SetCoord( 630, 480 );
 	autoDuckJump.SetCoord( 72, 430 );
+	ps2Curves.SetCoord( 72, 480 );
+	ps2DoubleJump.SetCoord( 72, 530 );
 
 	presets.SetRect( 630, 530, 330, 140 );
 
