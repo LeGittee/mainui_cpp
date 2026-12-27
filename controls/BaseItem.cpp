@@ -87,6 +87,13 @@ void CMenuBaseItem::Char( int key )
 	;
 }
 
+void CMenuBaseItem::ClearFocusState( void )
+{
+	ClearBits( iFlags, QMF_HASMOUSEFOCUS|QMF_HASKEYBOARDFOCUS );
+	m_bPressed = false;
+	m_iLastFocusTime = -512;
+}
+
 bool CMenuBaseItem::KeyUp( int key )
 {
 	return false;

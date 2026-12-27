@@ -184,9 +184,6 @@ bool CMenuItemsHolder::Key( const int key, const bool down )
 				CursorMoved();
 				m_pItems[m_iCursor]->PlayLocalSound( uiStatic.sounds[SND_MOVE] );
 				handled = true;
-
-				ClearBits( m_pItems[m_iCursorPrev]->iFlags, QMF_HASKEYBOARDFOCUS );
-				SetBits( m_pItems[m_iCursor]->iFlags, QMF_HASKEYBOARDFOCUS );
 			}
 		}
 		else
@@ -254,10 +251,9 @@ bool CMenuItemsHolder::MouseMove( int x, int y )
 		if( m_iCursor != i )
 		{
 			SetCursor( i );
-			// reset two focus states, because we are changed cursor
-			if( m_iCursorPrev != -1 )
-				ClearBits( m_pItems[m_iCursorPrev]->iFlags, QMF_HASMOUSEFOCUS|QMF_HASKEYBOARDFOCUS );
-
+			// SetCursor marks the item as keyboard-focused. The pointer is
+			// what drives focus here, so convert it to mouse focus.
+			ClearBits( m_pItems[m_iCursor]->iFlags, QMF_HASKEYBOARDFOCUS );
 			m_pItems[m_iCursor]->PlayLocalSound( uiStatic.sounds[SND_MOVE] );
 		}
 
@@ -270,11 +266,14 @@ bool CMenuItemsHolder::MouseMove( int x, int y )
 	// out of any region
 	if( !i && m_pItems.Count() > 0 )
 	{
-		ClearBits( m_pItems[m_iCursor]->iFlags, QMF_HASMOUSEFOCUS );
+		if( m_iCursor >= 0 && m_iCursor < m_pItems.Count() && m_pItems[m_iCursor] )
+		{
+			ClearBits( m_pItems[m_iCursor]->iFlags, QMF_HASMOUSEFOCUS );
 
-		// a mouse only item restores focus to the previous item
-		if( FBitSet( m_pItems[m_iCursor]->iFlags, QMF_MOUSEONLY ) && m_iCursorPrev != -1 )
-			m_iCursor = m_iCursorPrev;
+			// a mouse only item restores focus to the previous item
+			if( FBitSet( m_pItems[m_iCursor]->iFlags, QMF_MOUSEONLY ) && m_iCursorPrev != -1 )
+				m_iCursor = m_iCursorPrev;
+		}
 	}
 
 	return false;
@@ -488,7 +487,9 @@ void CMenuItemsHolder::SetCursor( int newCursor, bool notify )
 	if( newCursor < 0 || newCursor >= m_pItems.Count() )
 		return;
 
-	if( !m_pItems[newCursor]->IsVisible() || (m_pItems[newCursor]->iFlags & (QMF_INACTIVE)) )
+	CMenuBaseItem *item = m_pItems[newCursor];
+
+	if( !item || !item->IsVisible() || (item->iFlags & (QMF_INACTIVE)) )
 		return;
 
 	m_iCursorPrev = m_iCursor;
@@ -496,6 +497,60 @@ void CMenuItemsHolder::SetCursor( int newCursor, bool notify )
 
 	if( notify )
 		CursorMoved();
+}
+
+void CMenuItemsHolder::ClearFocusState( void )
+{
+	BaseClass::ClearFocusState();
+
+	FOR_EACH_VEC( m_pItems, i )
+	{
+		if( m_pItems[i] )
+			m_pItems[i]->ClearFocusState();
+	}
+
+	m_pItemAtCursorOnDown = NULL;
+	m_iHotKeyDown = 0;
+}
+
+bool CMenuItemsHolder::FocusFirstAvailable( void )
+{
+	ClearFocusState();
+
+	int first = -1;
+	int fallback = -1;
+
+	FOR_EACH_VEC( m_pItems, i )
+	{
+		CMenuBaseItem *item = m_pItems[i];
+
+		if( !item || !item->IsVisible() || ( item->iFlags & (QMF_INACTIVE|QMF_MOUSEONLY|QMF_HIDDENBYPARENT) ) )
+			continue;
+
+		if( fallback == -1 )
+			fallback = i;
+
+		if( !FBitSet( item->iFlags, QMF_GRAYED ) )
+		{
+			first = i;
+			break;
+		}
+	}
+
+	if( first == -1 )
+		first = fallback;
+
+	m_iCursor = -1;
+	m_iCursorPrev = -1;
+
+	if( first == -1 )
+	{
+		m_iCursor = 0;
+		return false;
+	}
+
+	SetCursor( first, true );
+	return true;
 }
 
 void CMenuItemsHolder::CursorMoved()
@@ -509,20 +564,29 @@ void CMenuItemsHolder::CursorMoved()
 	{
 		item = m_pItems[m_iCursorPrev];
 
-		item->_Event( QM_LOSTFOCUS );
+		if( item )
+		{
+			ClearBits( item->iFlags, QMF_HASMOUSEFOCUS|QMF_HASKEYBOARDFOCUS );
+			item->_Event( QM_LOSTFOCUS );
 
-		// unconditionally remove pressed state, because item without focus can't be pressed anymore
-		item->m_bPressed = false;
+			// unconditionally remove pressed state, because item without focus can't be pressed anymore
+			item->m_bPressed = false;
+		}
 	}
 
 	if( m_iCursor >= 0 && m_iCursor < m_pItems.Count() )
 	{
 		item = m_pItems[m_iCursor];
 
-		item->_Event( QM_GOTFOCUS );
+		if( item )
+		{
+			ClearBits( item->iFlags, QMF_HASMOUSEFOCUS );
+			SetBits( item->iFlags, QMF_HASKEYBOARDFOCUS );
+			item->_Event( QM_GOTFOCUS );
 
-		if( item == m_pItemAtCursorOnDown )
-			item->m_bPressed = true; // restore pressed state
+			if( item == m_pItemAtCursorOnDown )
+				item->m_bPressed = true; // restore pressed state
+		}
 	}
 }
 

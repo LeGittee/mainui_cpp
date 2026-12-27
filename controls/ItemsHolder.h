@@ -37,6 +37,7 @@ public:
 	void SetInactive( bool visible ) override;
 	void Draw( void ) override;
 	void Think( void ) override;
+	void ClearFocusState( void ) override;
 
 	bool MouseMove( int x, int y ) override;
 
@@ -50,6 +51,7 @@ public:
 	void SetCursor( int newCursor, bool notify = true );
 	void SetCursorToItem( CMenuBaseItem &item, bool notify = true );
 	bool AdjustCursor( int dir );
+	bool FocusFirstAvailable( void );
 
 	void AddItem( CMenuBaseItem &item );
 	void RemoveItem( CMenuBaseItem &item );

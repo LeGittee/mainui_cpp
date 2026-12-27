@@ -503,34 +503,39 @@ UI_DrawMouseCursor
 */
 void UI_DrawMouseCursor( void )
 {
-	CMenuBaseItem	*item;
+	CMenuBaseWindow *window = uiStatic.menu.Current();
+	CMenuBaseItem *item;
 	void *hCursor = (void *)dc_arrow;
-	int cursor = uiStatic.menu.Current()->GetCursor();
-	item = uiStatic.menu.Current()->GetItemByIndex( cursor );
 
-	if( item && FBitSet( item->iFlags, QMF_HASMOUSEFOCUS )) 	// fast approach
+	if( window )
 	{
-		if( FBitSet( item->iFlags, QMF_GRAYED ))
-			hCursor = (void *)dc_no;
-		else hCursor = (void *)item->CursorAction();
-	}
-	else
-	{
-		FOR_EACH_VEC( uiStatic.menu.Current()->m_pItems, i )
+		int cursor = window->GetCursor();
+		item = window->GetItemByIndex( cursor );
+
+		if( item && FBitSet( item->iFlags, QMF_HASMOUSEFOCUS )) 	// fast approach
 		{
-			item = (CMenuBaseItem *)uiStatic.menu.Current()->GetItemByIndex(cursor);
-
-			if( !item->IsVisible( ))
-				continue;
-
-			if( !FBitSet( item->iFlags, QMF_HASMOUSEFOCUS ))
-				continue;
-
 			if( FBitSet( item->iFlags, QMF_GRAYED ))
 				hCursor = (void *)dc_no;
 			else hCursor = (void *)item->CursorAction();
+		}
+		else
+		{
+			FOR_EACH_VEC( window->m_pItems, i )
+			{
+				item = window->GetItemByIndex( i );
 
-			break;
+				if( !item || !item->IsVisible( ))
+					continue;
+
+				if( !FBitSet( item->iFlags, QMF_HASMOUSEFOCUS ))
+					continue;
+
+				if( FBitSet( item->iFlags, QMF_GRAYED ))
+					hCursor = (void *)dc_no;
+				else hCursor = (void *)item->CursorAction();
+
+				break;
+			}
 		}
 	}
 

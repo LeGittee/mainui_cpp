@@ -34,35 +34,18 @@ void CMenuBaseWindow::Show()
 	VidInit();
 	Reload(); // take a chance to reload info for items
 	m_pStack->Add( this );
-	m_iCursor = 0;
 
-	// Probably not a best way
-	// but we need to inform new window about cursor position,
-	// otherwise we will have an invalid cursor until first mouse move event
-#if 1
-	m_iCursorPrev = -1;
-	MouseMove( uiStatic.cursorX, uiStatic.cursorY );
-#else
-	m_iCursor = 0;
-	m_iCursorPrev = 0;
-	// force first available item to have focus
-	FOR_EACH_VEC( m_pItems, i )
-	{
-		item = m_pItems[i];
+	// Reset any hover/pressed state left from a previous run and
+	// put the cursor on the first real item with keyboard focus.
+	FocusFirstAvailable();
 
-		if( !item->IsVisible() || item->iFlags & (QMF_GRAYED|QMF_INACTIVE|QMF_MOUSEONLY))
-			continue;
-
-		m_iCursorPrev = -1;
-		SetCursor( i );
-		break;
-	}
-#endif
 	EnableTransition( ANIM_OPENING );
 }
 
 void CMenuBaseWindow::Hide()
 {
+	ClearFocusState();
+
 	if( m_pStack == &uiStatic.menu ) // hack!
 	{
 		EngFuncs::PlayLocalSound( uiStatic.sounds[SND_OUT] );

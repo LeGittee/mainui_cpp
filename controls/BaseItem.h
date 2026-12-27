@@ -85,6 +85,9 @@ public:
 	// Determine if this item is visible
 	virtual bool IsVisible() const { return !(iFlags & QMF_HIDDEN); }
 
+	// Clear transient focus/pressed state when a menu is opened or closed
+	virtual void ClearFocusState( void );
+
 	// Key value data reading, both parameters are zero-terminated string
 	virtual bool KeyValueData( const char *key, const char *data );
 

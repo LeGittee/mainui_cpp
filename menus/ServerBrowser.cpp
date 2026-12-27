@@ -1730,6 +1730,7 @@ void CMenuServerBrowser::Show()
 		}
 	}
 	m_iLastRefreshTab = -1;
+	FocusFirstAvailable();
 }
 
 void CMenuServerBrowser::SaveLists()
