@@ -86,6 +86,7 @@ private:
 	CMenuCheckBox autoDuckJump;
 	CMenuCheckBox ps2Curves;
 	CMenuCheckBox ps2DoubleJump;
+	CMenuCheckBox vibrationEnable;
 
 	class CPresetsListModel : public CMenuBaseModel, public CUtlVector<CUtlString>
 	{
@@ -181,6 +182,7 @@ void CMenuGamePad::GetConfig( void )
 	autoDuckJump.LinkCvar( "cl_auto_duckjump" );
 	ps2Curves.LinkCvar( "joy_ps2_curves" );
 	ps2DoubleJump.LinkCvar( "sv_ps2_doublejump" );
+	vibrationEnable.LinkCvar( "vibration_enable" );
 
 	_side = EngFuncs::GetCvarFloat( "joy_side" );
 	_forward = EngFuncs::GetCvarFloat( "joy_forward" );
@@ -251,6 +253,7 @@ void CMenuGamePad::SaveAndPopMenu()
 	autoDuckJump.WriteCvar();
 	ps2Curves.WriteCvar();
 	ps2DoubleJump.WriteCvar();
+	vibrationEnable.WriteCvar();
 
 	UpdateLeftDeadzone();
 	UpdateRightDeadzone();
@@ -359,6 +362,8 @@ void CMenuGamePad::_Init( void )
 
 	ps2DoubleJump.SetNameAndStatus( L( "PS2 double-tap Long Jump" ), L( "Double-tap jump button in mid-air to activate Long Jump module" ));
 
+	vibrationEnable.szName = L( "Enable vibration" );
+
 	axisBind_label.eTextAlignment = QM_CENTER;
 	axisBind_label.iFlags = QMF_INACTIVE|QMF_DROPSHADOW;
 	axisBind_label.colorBase = uiColorHelp;
@@ -414,6 +419,7 @@ void CMenuGamePad::_Init( void )
 	AddItem( autoDuckJump );
 	AddItem( ps2Curves );
 	AddItem( ps2DoubleJump );
+	AddItem( vibrationEnable );
 	AddItem( side );
 	AddItem( invSide );
 	AddItem( forward );
@@ -469,6 +475,7 @@ void CMenuGamePad::_VidInit()
 	autoDuckJump.SetCoord( 72, 430 );
 	ps2Curves.SetCoord( 72, 480 );
 	ps2DoubleJump.SetCoord( 72, 530 );
+	vibrationEnable.SetCoord( 72, 580 );
 
 	presets.SetRect( 630, 530, 330, 140 );
 

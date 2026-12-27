@@ -49,7 +49,6 @@ private:
 	CMenuCheckBox noDSP;
 	CMenuCheckBox useAlphaDSP;
 	CMenuCheckBox muteFocusLost;
-	CMenuCheckBox vibrationEnable;
 
 	float oldVibrate;
 };
@@ -69,10 +68,19 @@ void CMenuAudio::GetConfig( void )
 	noDSP.LinkCvar( "room_off" );
 	useAlphaDSP.LinkCvar( "dsp_coeff_table" );
 	muteFocusLost.LinkCvar( "snd_mute_losefocus" );
-	vibrationEnable.LinkCvar( "vibration_enable" );
 
-	if( !vibrationEnable.bChecked )
+	// The enable option lives in the Gamepad menu now; keep the slider
+	// disabled/enabled in sync with the cvar whenever this menu opens.
+	if( !EngFuncs::GetCvarFloat( "vibration_enable" ) )
+	{
 		vibration.SetGrayed( true );
+		vibration.SetInactive( true );
+	}
+	else
+	{
+		vibration.SetGrayed( false );
+		vibration.SetInactive( false );
+	}
 	oldVibrate = vibration.GetCurrentValue();
 }
 
@@ -103,7 +111,6 @@ void CMenuAudio::SaveAndPopMenu()
 	noDSP.WriteCvar();
 	useAlphaDSP.WriteCvar();
 	muteFocusLost.WriteCvar();
-	vibrationEnable.WriteCvar();
 
 	CMenuFramework::SaveAndPopMenu();
 }
@@ -147,17 +154,10 @@ void CMenuAudio::_Init( void )
 	muteFocusLost.onChanged = CMenuEditable::WriteCvarCb;
 	muteFocusLost.SetCoord( 320, 560 );
 
-	vibrationEnable.szName = L( "Enable vibration" );
-	vibrationEnable.iMask = (QMF_GRAYED|QMF_INACTIVE);
-	vibrationEnable.bInvertMask = true;
-	vibrationEnable.onChanged = CMenuCheckBox::BitMaskCb;
-	vibrationEnable.onChanged.pExtra = &vibration.iFlags;
-	vibrationEnable.SetCoord( 700, 460 );
-
 	vibration.szName = L( "Vibration" );
 	vibration.Setup( 0.0f, 5.0f, 0.05f );
 	vibration.onChanged = VoidCb( &CMenuAudio::VibrateChanged );
-	vibration.SetCoord( 700, 560 );
+	vibration.SetCoord( 700, 460 );
 
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuAudio::SaveAndPopMenu ));
@@ -167,7 +167,6 @@ void CMenuAudio::_Init( void )
 	AddItem( noDSP );
 	AddItem( useAlphaDSP );
 	AddItem( muteFocusLost );
-	AddItem( vibrationEnable );
 	AddItem( vibration );
 }
 
