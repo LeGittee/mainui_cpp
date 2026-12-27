@@ -378,11 +378,11 @@ void CMenuGamePad::_Init( void )
 	forward.SetNameAndStatus( L( "Forward" ), L( "Forward movement sensitivity" ) );
 	invFwd.SetNameAndStatus( L( "Invert" ), L( "Invert forward movement axis" ) );
 
-	pitch.Setup( 0.0f, 200.0f, 0.1f );
+	pitch.Setup( 0.0f, 200.0f, 5.0f );
 	pitch.SetNameAndStatus( L( "Look X" ), L( "Horizontal look sensitivity" ) );
 	invPitch.SetNameAndStatus( L( "Invert" ), L( "Invert pitch axis" ) );
 
-	yaw.Setup( 0.0f, 200.0f, 0.1f );
+	yaw.Setup( 0.0f, 200.0f, 5.0f );
 	yaw.SetNameAndStatus( L( "Look Y" ), L( "Vertical look sensitivity" ) );
 	invYaw.SetNameAndStatus( L( "Invert" ), L( "Invert yaw axis" ) );
 
