@@ -231,7 +231,7 @@ void CMenuVidOptions::_Init( void )
 	hudscale.SetCoord( cbX, cbY );
 	cbY += cbStep;
 
-	hdModels.szName = L( "Enable HD models" );
+	hdModels.SetNameAndStatus( L( "Enable HD models" ), L( "Requires game restart to apply changes" ) );
 	hdModels.SetCoord( cbX, cbY );
 
 	msgBox.SetMessage( L( "^1WARNING: This is an experimental option and turning it on might break mods!^7\n\nReload the game or reconnect to the server to apply the settings."));
