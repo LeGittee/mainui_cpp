@@ -1,5 +1,6 @@
 /*
 Copyright (C) 1997-2001 Id Software, Inc.
+Copyright (C) 2017 a1batross
 
 This program is free software; you can redistribute it and/or
 modify it under the terms of the GNU General Public License
@@ -8,7 +9,7 @@ of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 See the GNU General Public License for more details.
 
@@ -23,7 +24,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Bitmap.h"
 #include "PicButton.h"
 #include "CheckBox.h"
-#include "SpinControl.h"
 #include "StringArrayModel.h"
 
 #define ART_BANNER			"gfx/shell/head_audio"
@@ -39,18 +39,14 @@ private:
 	void _Init() override;
 	void _VidInit() override;
 	void GetConfig();
-	void VibrateChanged();
 	void SaveAndPopMenu() override;
 
 	CMenuSlider	soundVolume;
 	CMenuSlider	musicVolume;
 	CMenuSlider	suitVolume;
-	CMenuSlider	vibration;
 	CMenuCheckBox noDSP;
 	CMenuCheckBox useAlphaDSP;
 	CMenuCheckBox muteFocusLost;
-
-	float oldVibrate;
 };
 
 /*
@@ -63,38 +59,10 @@ void CMenuAudio::GetConfig( void )
 	soundVolume.LinkCvar( "volume" );
 	musicVolume.LinkCvar( "MP3Volume" );
 	suitVolume.LinkCvar( "suitvolume" );
-	vibration.LinkCvar( "vibration_length" );
 
 	noDSP.LinkCvar( "room_off" );
 	useAlphaDSP.LinkCvar( "dsp_coeff_table" );
 	muteFocusLost.LinkCvar( "snd_mute_losefocus" );
-
-	// The enable option lives in the Gamepad menu now; keep the slider
-	// disabled/enabled in sync with the cvar whenever this menu opens.
-	if( !EngFuncs::GetCvarFloat( "vibration_enable" ) )
-	{
-		vibration.SetGrayed( true );
-		vibration.SetInactive( true );
-	}
-	else
-	{
-		vibration.SetGrayed( false );
-		vibration.SetInactive( false );
-	}
-	oldVibrate = vibration.GetCurrentValue();
-}
-
-void CMenuAudio::VibrateChanged()
-{
-	float newVibrate = vibration.GetCurrentValue();
-	if( oldVibrate != newVibrate )
-	{
-		char cmd[64];
-		snprintf( cmd, 64, "vibrate %f", newVibrate );
-		EngFuncs::ClientCmd( false, cmd );
-		vibration.WriteCvar();
-		oldVibrate = newVibrate;
-	}
 }
 
 /*
@@ -107,7 +75,6 @@ void CMenuAudio::SaveAndPopMenu()
 	soundVolume.WriteCvar();
 	musicVolume.WriteCvar();
 	suitVolume.WriteCvar();
-	vibration.WriteCvar();
 	noDSP.WriteCvar();
 	useAlphaDSP.WriteCvar();
 	muteFocusLost.WriteCvar();
@@ -154,11 +121,6 @@ void CMenuAudio::_Init( void )
 	muteFocusLost.onChanged = CMenuEditable::WriteCvarCb;
 	muteFocusLost.SetCoord( 320, 560 );
 
-	vibration.szName = L( "Vibration" );
-	vibration.Setup( 0.0f, 5.0f, 0.05f );
-	vibration.onChanged = VoidCb( &CMenuAudio::VibrateChanged );
-	vibration.SetCoord( 700, 460 );
-
 	AddItem( banner );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuAudio::SaveAndPopMenu ));
 	AddItem( soundVolume );
@@ -167,7 +129,6 @@ void CMenuAudio::_Init( void )
 	AddItem( noDSP );
 	AddItem( useAlphaDSP );
 	AddItem( muteFocusLost );
-	AddItem( vibration );
 }
 
 void CMenuAudio::_VidInit( )
