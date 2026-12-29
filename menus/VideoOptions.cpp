@@ -243,13 +243,11 @@ void CMenuVidOptions::_Init( void )
 	{
 		CMenuSlider *sl = (CMenuSlider *)pSelf;
 		float val = EngFuncs::GetCvarFloat( "hud_scale" );
-		float step = ( val <= 1.0f ) ? 0.0f : ( ( val >= 900.0f ) ? 1.0f : 2.0f );
+		float step = ( val <= 10.0f ) ? 0.0f : ( ( val >= 900.0f ) ? 1.0f : 2.0f );
 
 		sl->SetCurrentValue( step );
 		sl->SetOriginalValue( step );
 	});
-
-	hudscale.onChanged = CMenuEditable::WriteCvarCb;
 
 	SET_EVENT_MULTI( hudscale.onCvarWrite,
 	{
@@ -377,7 +375,7 @@ void CMenuVidOptions::Reload()
 	CMenuFramework::Reload();
 
 	float hudVal = EngFuncs::GetCvarFloat( "hud_scale" );
-	float hudStep = ( hudVal <= 1.0f ) ? 0.0f : ( ( hudVal >= 900.0f ) ? 1.0f : 2.0f );
+	float hudStep = ( hudVal <= 10.0f ) ? 0.0f : ( ( hudVal >= 900.0f ) ? 1.0f : 2.0f );
 	hudscale.SetCurrentValue( hudStep );
 	hudscale.SetOriginalValue( hudStep );
 }
