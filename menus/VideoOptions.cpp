@@ -64,6 +64,7 @@ public:
 	CMenuCheckBox	detailtex;
 	CMenuCheckBox	hudscale;
 	CMenuCheckBox	hdModels;
+	CMenuCheckBox	ps2Crosshair2x;
 	CMenuYesNoMessageBox	msgBox;
 
 	HIMAGE		hTestImage;
@@ -108,6 +109,7 @@ void CMenuVidOptions::SaveAndPopMenu( void )
 	filtering.WriteCvar();
 	hudscale.WriteCvar();
 	hdModels.WriteCvar();
+	ps2Crosshair2x.WriteCvar();
 	// gamma and brightness is already written
 
 	CMenuFramework::SaveAndPopMenu();
@@ -204,7 +206,7 @@ void CMenuVidOptions::_Init( void )
 
 	// Keep all checkboxes visible on 768px-tall virtual UI: left column, reduced vertical step.
 	const int cbX = 72;
-	const int cbStep = 42;
+	const int cbStep = 38;
 	int cbY = 460;
 
 	detailtex.szName = L( "Detail textures" );
@@ -233,6 +235,10 @@ void CMenuVidOptions::_Init( void )
 
 	hdModels.SetNameAndStatus( L( "Enable HD models" ), L( "Requires game restart to apply changes" ) );
 	hdModels.SetCoord( cbX, cbY );
+	cbY += cbStep;
+
+	ps2Crosshair2x.SetNameAndStatus( L( "2x PS2 crosshair" ), L( "Double the size of weapon crosshair and autoaim rhombus" ) );
+	ps2Crosshair2x.SetCoord( cbX, cbY );
 
 	msgBox.SetMessage( L( "^1WARNING: This is an experimental option and turning it on might break mods!^7\n\nReload the game or reconnect to the server to apply the settings."));
 	msgBox.onNegative.pExtra = &hudscale;
@@ -294,6 +300,7 @@ void CMenuVidOptions::_Init( void )
 	AddItem( filtering );
 	AddItem( hudscale );
 	AddItem( hdModels );
+	AddItem( ps2Crosshair2x );
 	AddItem( testImage );
 
 #if LEGACY_VIEWSIZE
@@ -310,6 +317,7 @@ void CMenuVidOptions::_Init( void )
 	// skip filtering.LinkCvar, different names in ref_gl and ref_soft
 	hudscale.LinkCvar( "hud_scale" );
 	hdModels.LinkCvar( "fs_mount_hd" );
+	ps2Crosshair2x.LinkCvar( "cl_ps2_crosshair_2x" );
 }
 
 void CMenuVidOptions::_VidInit()
