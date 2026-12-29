@@ -62,10 +62,9 @@ public:
 	CMenuCheckBox	overbright;
 	CMenuCheckBox	filtering;
 	CMenuCheckBox	detailtex;
-	CMenuCheckBox	hudscale;
+	CMenuSlider	hudscale;
 	CMenuCheckBox	hdModels;
 	CMenuCheckBox	ps2Crosshair2x;
-	CMenuCheckBox	largeHud;
 	CMenuYesNoMessageBox	msgBox;
 
 	HIMAGE		hTestImage;
@@ -111,7 +110,10 @@ void CMenuVidOptions::SaveAndPopMenu( void )
 	hudscale.WriteCvar();
 	hdModels.WriteCvar();
 	ps2Crosshair2x.WriteCvar();
-	EngFuncs::CvarSetValue( "hud_scale", largeHud.bChecked ? 1.5f : 1.0f );
+	{
+		int step = (int)( hudscale.GetCurrentValue() + 0.5f );
+		EngFuncs::CvarSetValue( "hud_scale", step == 0 ? 0.0f : ( step == 1 ? 1024.0f : 682.0f ) );
+	}
 	// gamma and brightness is already written
 
 	CMenuFramework::SaveAndPopMenu();
@@ -208,7 +210,7 @@ void CMenuVidOptions::_Init( void )
 
 	// Keep all checkboxes visible on 768px-tall virtual UI: left column, reduced vertical step.
 	const int cbX = 72;
-	const int cbStep = 34;
+	const int cbStep = 40;
 	int cbY = 460;
 
 	detailtex.szName = L( "Detail textures" );
@@ -231,29 +233,26 @@ void CMenuVidOptions::_Init( void )
 	filtering.SetCoord( cbX, cbY );
 	cbY += cbStep;
 
-	hudscale.szName = L( "Auto scale HUD" );
-	hudscale.SetCoord( cbX, cbY );
-	cbY += cbStep;
-
 	hdModels.SetNameAndStatus( L( "Enable HD models" ), L( "Requires game restart to apply changes" ) );
 	hdModels.SetCoord( cbX, cbY );
 	cbY += cbStep;
 
 	ps2Crosshair2x.SetNameAndStatus( L( "2x PS2 crosshair" ), L( "Double the size of weapon crosshair and autoaim rhombus" ) );
 	ps2Crosshair2x.SetCoord( cbX, cbY );
-	cbY += cbStep;
 
-	largeHud.SetNameAndStatus( L( "Large HUD (+50%)" ), L( "Increase HUD size by 50% (hud_scale 1.5)" ) );
-	largeHud.SetCoord( cbX, cbY );
+	hudscale.SetNameAndStatus( L( "HUD scale" ), L( "Select HUD scale: 0 = Off (1x), 1 = Auto (1024), 2 = Large +50% (682)" ) );
+	hudscale.SetCoord( 390, 705 );
+	hudscale.Setup( 0.0f, 2.0f, 1.0f );
 
 	msgBox.SetMessage( L( "^1WARNING: This is an experimental option and turning it on might break mods!^7\n\nReload the game or reconnect to the server to apply the settings."));
 	msgBox.onNegative.pExtra = &hudscale;
 	SET_EVENT_MULTI( msgBox.onNegative,
 	{
-		CMenuCheckBox *cb = (CMenuCheckBox *)pExtra;
+		CMenuSlider *sl = (CMenuSlider *)pExtra;
 
-		cb->bChecked = false;
-		cb->SetCvarValue( 0.0f );
+		sl->SetCurrentValue( 0.0f );
+		sl->SetCvarValue( 0.0f );
+		EngFuncs::CvarSetValue( "hud_scale", 0.0f );
 	});
 
 	SET_EVENT_MULTI( hudscale.onChanged,
@@ -270,26 +269,20 @@ void CMenuVidOptions::_Init( void )
 
 	SET_EVENT_MULTI( hudscale.onCvarWrite,
 	{
-		CMenuCheckBox *cb = (CMenuCheckBox *)pSelf;
+		CMenuSlider *sl = (CMenuSlider *)pSelf;
+		int step = (int)( sl->GetCurrentValue() + 0.5f );
 
-		if( cb->bChecked )
-		{
-			// automatically scale HUD as if we have 1024x768 screen
-			// (saving aspect ratio)
-			// FIXME: allow configuring this value?
-			EngFuncs::CvarSetValue( cb->CvarName(), 1024.0f );
-		}
-		else
-		{
-			EngFuncs::CvarSetValue( cb->CvarName(), 0.0f );
-		}
+		EngFuncs::CvarSetValue( sl->CvarName(), step == 0 ? 0.0f : ( step == 1 ? 1024.0f : 682.0f ) );
 	});
 
 	SET_EVENT_MULTI( hudscale.onCvarGet,
 	{
-		CMenuCheckBox *cb = (CMenuCheckBox *)pSelf;
+		CMenuSlider *sl = (CMenuSlider *)pSelf;
+		float val = EngFuncs::GetCvarFloat( sl->CvarName() );
+		float step = val <= 1.0f ? 0.0f : ( val >= 900.0f ? 1.0f : 2.0f );
 
-		cb->bChecked = EngFuncs::GetCvarFloat( cb->CvarName() ) >= 640.0f;
+		sl->SetCvarValue( step );
+		sl->SetCurrentValue( step );
 	});
 
 	AddItem( banner );
@@ -307,8 +300,6 @@ void CMenuVidOptions::_Init( void )
 	AddItem( hudscale );
 	AddItem( hdModels );
 	AddItem( ps2Crosshair2x );
-	AddItem( largeHud );
-	largeHud.bChecked = ( EngFuncs::GetCvarFloat( "hud_scale" ) > 1.1f );
 	AddItem( testImage );
 
 #if LEGACY_VIEWSIZE
@@ -336,6 +327,13 @@ void CMenuVidOptions::_VidInit()
 
 void CMenuVidOptions::Reload()
 {
+	{
+		float val = EngFuncs::GetCvarFloat( "hud_scale" );
+		float step = val <= 1.0f ? 0.0f : ( val >= 900.0f ? 1.0f : 2.0f );
+		hudscale.SetCvarValue( step );
+		hudscale.SetCurrentValue( step );
+	}
+
 	bool gl_active = !strnicmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "gl", 2 );
 	bool soft_active = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "soft" );
 
