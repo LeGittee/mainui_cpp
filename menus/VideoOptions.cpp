@@ -65,7 +65,6 @@ public:
 	CMenuSlider	hudscale;
 	CMenuCheckBox	hdModels;
 	CMenuCheckBox	ps2Crosshair2x;
-	CMenuYesNoMessageBox	msgBox;
 
 	HIMAGE		hTestImage;
 };
@@ -107,13 +106,15 @@ void CMenuVidOptions::SaveAndPopMenu( void )
 	swwater.WriteCvar();
 	overbright.WriteCvar();
 	filtering.WriteCvar();
-	hudscale.WriteCvar();
 	hdModels.WriteCvar();
 	ps2Crosshair2x.WriteCvar();
-	{
-		int step = (int)( hudscale.GetCurrentValue() + 0.5f );
-		EngFuncs::CvarSetValue( "hud_scale", step == 0 ? 0.0f : ( step == 1 ? 1024.0f : 682.0f ) );
-	}
+	int step = (int)( hudscale.GetCurrentValue() + 0.5f );
+	if( step <= 0 )
+		EngFuncs::CvarSetValue( "hud_scale", 0.0f );
+	else if( step == 1 )
+		EngFuncs::CvarSetValue( "hud_scale", 1024.0f );
+	else
+		EngFuncs::CvarSetValue( "hud_scale", 682.0f );
 	// gamma and brightness is already written
 
 	CMenuFramework::SaveAndPopMenu();
@@ -174,7 +175,7 @@ void CMenuVidOptions::_Init( void )
 	banner.SetPicture( ART_BANNER );
 
 	testImage.iFlags = QMF_INACTIVE;
-	testImage.SetRect( 390, 225, 480, 450 );
+	testImage.SetRect( 390, 225, 480, 380 );
 	testImage.SetPicture( ART_GAMMA );
 
 	int height = 280;
@@ -241,49 +242,8 @@ void CMenuVidOptions::_Init( void )
 	ps2Crosshair2x.SetCoord( cbX, cbY );
 
 	hudscale.SetNameAndStatus( L( "HUD scale" ), L( "Select HUD scale: 0 = Off (1x), 1 = Auto (1024), 2 = Large +50% (682)" ) );
-	hudscale.SetCoord( 390, 705 );
+	hudscale.SetCoord( 390, 675 );
 	hudscale.Setup( 0.0f, 2.0f, 1.0f );
-
-	msgBox.SetMessage( L( "^1WARNING: This is an experimental option and turning it on might break mods!^7\n\nReload the game or reconnect to the server to apply the settings."));
-	msgBox.onNegative.pExtra = &hudscale;
-	SET_EVENT_MULTI( msgBox.onNegative,
-	{
-		CMenuSlider *sl = (CMenuSlider *)pExtra;
-
-		sl->SetCurrentValue( 0.0f );
-		sl->SetCvarValue( 0.0f );
-		EngFuncs::CvarSetValue( "hud_scale", 0.0f );
-	});
-
-	SET_EVENT_MULTI( hudscale.onChanged,
-	{
-		CMenuVidOptions *parent = (CMenuVidOptions *)pSelf->Parent();
-
-		if( EngFuncs::ClientInGame( ))
-		{
-			// bring up warning message box
-			// FIXME: try to save the game, apply the settings, and then load it back. This will be useful when changing resolution too.
-			parent->msgBox.Show();
-		}
-	});
-
-	SET_EVENT_MULTI( hudscale.onCvarWrite,
-	{
-		CMenuSlider *sl = (CMenuSlider *)pSelf;
-		int step = (int)( sl->GetCurrentValue() + 0.5f );
-
-		EngFuncs::CvarSetValue( sl->CvarName(), step == 0 ? 0.0f : ( step == 1 ? 1024.0f : 682.0f ) );
-	});
-
-	SET_EVENT_MULTI( hudscale.onCvarGet,
-	{
-		CMenuSlider *sl = (CMenuSlider *)pSelf;
-		float val = EngFuncs::GetCvarFloat( sl->CvarName() );
-		float step = val <= 1.0f ? 0.0f : ( val >= 900.0f ? 1.0f : 2.0f );
-
-		sl->SetCvarValue( step );
-		sl->SetCurrentValue( step );
-	});
 
 	AddItem( banner );
 	AddItem( done );
@@ -314,7 +274,6 @@ void CMenuVidOptions::_Init( void )
 	vbo.LinkCvar( "gl_vbo" );
 	overbright.LinkCvar( "gl_overbright" );
 	// skip filtering.LinkCvar, different names in ref_gl and ref_soft
-	hudscale.LinkCvar( "hud_scale" );
 	hdModels.LinkCvar( "fs_mount_hd" );
 	ps2Crosshair2x.LinkCvar( "cl_ps2_crosshair_2x" );
 }
@@ -327,13 +286,6 @@ void CMenuVidOptions::_VidInit()
 
 void CMenuVidOptions::Reload()
 {
-	{
-		float val = EngFuncs::GetCvarFloat( "hud_scale" );
-		float step = val <= 1.0f ? 0.0f : ( val >= 900.0f ? 1.0f : 2.0f );
-		hudscale.SetCvarValue( step );
-		hudscale.SetCurrentValue( step );
-	}
-
 	bool gl_active = !strnicmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "gl", 2 );
 	bool soft_active = !stricmp( EngFuncs::GetCvarString( "r_refdll_loaded" ), "soft" );
 
@@ -407,6 +359,14 @@ void CMenuVidOptions::Reload()
 	}
 
 	CMenuFramework::Reload();
+
+	float fHudScale = EngFuncs::GetCvarFloat( "hud_scale" );
+	if( fHudScale <= 1.0f )
+		hudscale.SetCurrentValue( 0.0f );
+	else if( fHudScale >= 900.0f )
+		hudscale.SetCurrentValue( 1.0f );
+	else
+		hudscale.SetCurrentValue( 2.0f );
 }
 
 ADD_MENU( menu_vidoptions, CMenuVidOptions, UI_VidOptions_Menu );
