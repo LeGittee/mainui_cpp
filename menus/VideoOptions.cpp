@@ -106,15 +106,9 @@ void CMenuVidOptions::SaveAndPopMenu( void )
 	swwater.WriteCvar();
 	overbright.WriteCvar();
 	filtering.WriteCvar();
+	hudscale.WriteCvar();
 	hdModels.WriteCvar();
 	ps2Crosshair2x.WriteCvar();
-	int step = (int)( hudscale.GetCurrentValue() + 0.5f );
-	if( step <= 0 )
-		EngFuncs::CvarSetValue( "hud_scale", 0.0f );
-	else if( step == 1 )
-		EngFuncs::CvarSetValue( "hud_scale", 1024.0f );
-	else
-		EngFuncs::CvarSetValue( "hud_scale", 682.0f );
 	// gamma and brightness is already written
 
 	CMenuFramework::SaveAndPopMenu();
@@ -245,6 +239,25 @@ void CMenuVidOptions::_Init( void )
 	hudscale.SetCoord( 390, 675 );
 	hudscale.Setup( 0.0f, 2.0f, 1.0f );
 
+	SET_EVENT_MULTI( hudscale.onCvarGet,
+	{
+		CMenuSlider *sl = (CMenuSlider *)pSelf;
+		float val = EngFuncs::GetCvarFloat( "hud_scale" );
+		float step = val <= 1.0f ? 0.0f : ( val >= 900.0f ? 1.0f : 2.0f );
+
+		sl->SetCvarValue( step );
+		sl->SetCurrentValue( step );
+	});
+
+	SET_EVENT_MULTI( hudscale.onCvarWrite,
+	{
+		CMenuSlider *sl = (CMenuSlider *)pSelf;
+		int step = (int)( sl->GetCurrentValue() + 0.5f );
+		float val = step <= 0 ? 0.0f : ( step == 1 ? 1024.0f : 682.0f );
+
+		EngFuncs::CvarSetValue( "hud_scale", val );
+	});
+
 	AddItem( banner );
 	AddItem( done );
 #if LEGACY_VIEWSIZE
@@ -274,6 +287,7 @@ void CMenuVidOptions::_Init( void )
 	vbo.LinkCvar( "gl_vbo" );
 	overbright.LinkCvar( "gl_overbright" );
 	// skip filtering.LinkCvar, different names in ref_gl and ref_soft
+	hudscale.LinkCvar( "hud_scale" );
 	hdModels.LinkCvar( "fs_mount_hd" );
 	ps2Crosshair2x.LinkCvar( "cl_ps2_crosshair_2x" );
 }
@@ -359,14 +373,6 @@ void CMenuVidOptions::Reload()
 	}
 
 	CMenuFramework::Reload();
-
-	float fHudScale = EngFuncs::GetCvarFloat( "hud_scale" );
-	if( fHudScale <= 1.0f )
-		hudscale.SetCurrentValue( 0.0f );
-	else if( fHudScale >= 900.0f )
-		hudscale.SetCurrentValue( 1.0f );
-	else
-		hudscale.SetCurrentValue( 2.0f );
 }
 
 ADD_MENU( menu_vidoptions, CMenuVidOptions, UI_VidOptions_Menu );
