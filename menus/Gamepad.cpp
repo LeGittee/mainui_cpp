@@ -328,14 +328,64 @@ void CMenuGamePad::ApplyPreset()
 {
 	int i = presets.GetCurrentIndex();
 	char name[256];
+	char path[256];
+	char parsedBinding[8] = { 0 };
+	int fileLength = 0;
+	byte *fileData;
 
 	if( !presetsModel.IsValidIndex( i ))
 		return;
 
 	Com_EscapeCommand( name, presetsModel[i].Get(), sizeof( name ));
+
+	// Read the preset synchronously: cbuf commands run on the next frame,
+	// so parse joy_axis_binding now for GetAxisBinding and SaveAndPopMenu.
+	snprintf( path, sizeof( path ), "gamepad_presets/%s.cfg", name );
+	fileData = EngFuncs::COM_LoadFile( path, &fileLength );
+
+	if( fileData && fileLength > 0 )
+	{
+		const char *p = (const char *)fileData;
+		const char *end = p + fileLength;
+
+		while( p < end )
+		{
+			const char *lineEnd = (const char *)memchr( p, '\n', end - p );
+			if( !lineEnd )
+				lineEnd = end;
+
+			if((size_t)( lineEnd - p ) >= sizeof( "joy_axis_binding" ) - 1 &&
+				!strncmp( p, "joy_axis_binding", sizeof( "joy_axis_binding" ) - 1 ))
+			{
+				const char *quote = (const char *)memchr( p, '"', lineEnd - p );
+				if( quote )
+				{
+					const char *quoteEnd = (const char *)memchr( quote + 1, '"', lineEnd - quote - 1 );
+					if( quoteEnd )
+					{
+						size_t len = quoteEnd - quote - 1;
+						if( len >= sizeof( parsedBinding ))
+							len = sizeof( parsedBinding ) - 1;
+						memcpy( parsedBinding, quote + 1, len );
+						parsedBinding[len] = 0;
+					}
+				}
+				break;
+			}
+			p = ( lineEnd < end ) ? lineEnd + 1 : end;
+		}
+	}
+
 	EngFuncs::ClientCmdF( false, "joy_loadpreset \"%s\"\n", name );
 	EngFuncs::ClientCmdF( false, "exec \"gamepad_presets/%s.cfg\"\n", name );
 	EngFuncs::ClientCmd( false, "host_writeconfig\n" );
+
+	if( parsedBinding[0] )
+		EngFuncs::CvarSetString( "joy_axis_binding", parsedBinding );
+	EngFuncs::CvarSetString( "joy_preset", name );
+
+	if( fileData )
+		EngFuncs::COM_FreeFile( fileData );
 
 	// preset changes axis binding, reload it or Done writes old one back
 	GetAxisBinding();
