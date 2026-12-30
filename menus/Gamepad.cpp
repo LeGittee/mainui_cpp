@@ -411,7 +411,7 @@ void CMenuGamePad::_Init( void )
 
 	ps2Curves.SetNameAndStatus( L( "PS2 stick curves" ), L( "Use cubic look and quadratic movement response curves" ));
 
-	ps2DoubleJump.SetNameAndStatus( L( "PS2 double-tap Long Jump" ), L( "Double-tap jump button in mid-air to activate Long Jump module" ));
+	ps2DoubleJump.SetNameAndStatus( L( "PS2 Long Jump" ), L( "Double-tap jump button in mid-air to activate Long Jump module" ));
 
 	vibrationEnable.szName = L( "Enable vibration" );
 
@@ -461,16 +461,24 @@ void CMenuGamePad::_Init( void )
 	msgBox.Link( this );
 
 	AddItem( banner );
+
+	// Left column
 	AddButton( L( "Controls" ), nullptr, PC_CONTROLS, UI_Controls_Menu );
 	AddButton( L( "Gyroscope" ), nullptr, PC_GYRO, UI_GamePadGyro_Menu, QMF_NOTIFY, 'g' );
 	AddButton( L( "Done" ), nullptr, PC_DONE, VoidCb( &CMenuGamePad::SaveAndPopMenu ) );	// Обе строки уже встречались ранее !!
-	for( i = 0; i < 6; i++ )
-		AddItem( axisBind[i] );
-	AddItem( enableOsk );
 	AddItem( autoDuckJump );
 	AddItem( ps2Curves );
 	AddItem( ps2DoubleJump );
 	AddItem( vibrationEnable );
+
+	// Middle column
+	AddItem( axisBind_label );
+	for( i = 0; i < 6; i++ )
+		AddItem( axisBind[i] );
+	AddItem( leftDeadzone );
+	AddItem( rightDeadzone );
+
+	// Right column
 	AddItem( side );
 	AddItem( invSide );
 	AddItem( forward );
@@ -479,9 +487,7 @@ void CMenuGamePad::_Init( void )
 	AddItem( invPitch );
 	AddItem( yaw );
 	AddItem( invYaw );
-	AddItem( leftDeadzone );
-	AddItem( rightDeadzone );
-	AddItem( axisBind_label );
+	AddItem( enableOsk );
 	AddItem( presets );
 	AddItem( applyPreset );
 }
