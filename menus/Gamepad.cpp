@@ -333,7 +333,7 @@ void CMenuGamePad::ApplyPreset()
 		return;
 
 	Com_EscapeCommand( name, presetsModel[i].Get(), sizeof( name ));
-	EngFuncs::ClientCmdF( true, "joy_loadpreset \"%s\"\n", name );
+	EngFuncs::ClientCmdF( false, "joy_loadpreset \"%s\"\n", name );
 	EngFuncs::ClientCmd( false, "host_writeconfig\n" );
 
 	// preset changes axis binding, reload it or Done writes old one back
