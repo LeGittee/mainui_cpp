@@ -259,21 +259,21 @@ void CMenuVidOptions::_Init( void )
 	});
 
 	AddItem( banner );
-	AddItem( done );
+	AddItem( testImage );
 #if LEGACY_VIEWSIZE
 	AddItem( screenSize );
 #endif
 	AddItem( gammaIntensity );
 	AddItem( brightness );
+	AddItem( done );
 	AddItem( detailtex );
 	AddItem( vbo );
 	AddItem( swwater );
 	AddItem( overbright );
 	AddItem( filtering );
-	AddItem( hudscale );
 	AddItem( hdModels );
 	AddItem( ps2Crosshair2x );
-	AddItem( testImage );
+	AddItem( hudscale );
 
 #if LEGACY_VIEWSIZE
 	screenSize.LinkCvar( "viewsize" );
